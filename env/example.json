@@ -11,6 +11,7 @@
   "APPWRITE_SUBSCRIBERS_COLLECTION_ID": "newsletter_subscribers",
   "APPWRITE_REVIEWS_COLLECTION_ID": "reviews",
   "APPWRITE_CHAT_COLLECTION_ID": "chat_messages",
+  "APPWRITE_MANAGERS_COLLECTION_ID": "managers",
   "APPWRITE_PRODUCT_REQUESTS_COLLECTION_ID": "product_requests",
   "APPWRITE_BUCKET_ID": "your-product-images-bucket-id",
   "APPWRITE_PAYMENT_BUCKET_ID": "697f9c13000599e340c6",
@@ -24,5 +25,6 @@
   "BANK_BRANCH": "Kandy City",
   "BANK_ACCOUNT_NAME": "Premify LK (Pvt) Ltd",
   "BANK_ACCOUNT_NUMBER": "8001 2345 6789",
-  "OWNER_EMAIL": "admin@premifylk.com"
+  "OWNER_EMAIL": "admin@premifylk.com",
+  "STAFF_API_FUNCTION_ID": "your-staff-api-function-id"
 }

@@ -37,7 +37,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
     if (!Env.isConfigured) return context.go('/msg/config');
     if (ref.read(firstRunProvider)) return context.go('/onboarding');
     if (user == null) return context.go('/home');
-    context.go(user.role == UserRole.customer ? '/home' : '/staff');
+    context.go(user.role == UserRole.customer ? '/home' : (user.mustChangePassword ? '/staff/set-password' : '/staff'));
   }
 
   @override

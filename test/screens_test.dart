@@ -68,7 +68,7 @@ const routes = <String, String>{
   'staff_home': '/staff',
 };
 
-Future<void> _loadFonts() async {
+Future<void> loadTestFonts() async {
   Future<void> family(String name, List<String> files) async {
     final l = FontLoader(name);
     for (final f in files) {
@@ -101,7 +101,7 @@ Future<void> _loadFonts() async {
 void main() {
   final goldens = autoUpdateGoldenFiles;
 
-  setUpAll(_loadFonts);
+  setUpAll(loadTestFonts);
 
   for (final dark in [false, true]) {
     for (final e in routes.entries) {

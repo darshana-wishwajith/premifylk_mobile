@@ -10,8 +10,9 @@ import '../shell.dart';
 /// CU-07 email verified / link expired, CU-47 unsubscribe, CU-48 maintenance,
 /// CU-49 offline, CU-50 error / not found, CU-51 update — one layout.
 class MessageScreen extends StatefulWidget {
-  const MessageScreen({super.key, required this.kind});
+  const MessageScreen({super.key, required this.kind, this.name});
   final String kind;
+  final String? name;
   @override
   State<MessageScreen> createState() => _MessageScreenState();
 }
@@ -77,6 +78,16 @@ class _MessageScreenState extends State<MessageScreen> {
     'error' => const _Msg(icon: L.circleAlert, tone: 'cancelled', title: 'Something went wrong', body: "That's on us. Please try again in a moment.", primary: 'Retry', secondary: 'Go to home'),
     'update' => const _Msg(logo: true, title: 'Update available', body: 'This version is no longer supported. Update to get faster checkout and the new Deals page.', primary: 'Update now'),
     'update-opt' => const _Msg(logo: true, title: 'Update available', body: 'A new version adds a faster checkout and the new Deals page.', primary: 'Update now', secondary: 'Later'),
+    'invite-ok' => _Msg(
+      icon: L.badgeCheck,
+      tone: 'completed',
+      title: 'Welcome to the team${(widget.name ?? '').isEmpty ? '' : ', ${widget.name!.split(' ').first}'}',
+      body: 'Your account is verified. Sign in with the password from your invite email.',
+      primary: 'Sign in',
+    ),
+    'invite-bad' => const _Msg(icon: L.link, tone: 'cancelled', title: 'This invite link is invalid or used', body: 'Contact the store owner for a new invite.', primary: 'Back to sign in'),
+    'session-expired' => const _Msg(icon: L.clock, neutralWell: true, title: 'Session expired', body: 'For your security, please sign in again.', primary: 'Sign in again'),
+    'deactivated' => const _Msg(icon: L.userX, tone: 'cancelled', title: 'Account deactivated', body: 'Your account is inactive. Contact the store owner.', primary: 'Back to sign in'),
     'config' => const _Msg(
       icon: L.settings2,
       neutralWell: true,
@@ -89,7 +100,7 @@ class _MessageScreenState extends State<MessageScreen> {
 
   Future<void> _primary() async {
     switch (widget.kind) {
-      case 'verify-ok' || 'verify-exp':
+      case 'verify-ok' || 'verify-exp' || 'invite-ok' || 'invite-bad' || 'session-expired' || 'deactivated':
         context.go('/login');
       case 'unsub-ok':
         context.go('/home');

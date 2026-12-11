@@ -33,7 +33,7 @@ class AppError implements Exception {
       final msg = switch (type) {
         'user_invalid_credentials' => 'That email and password don\'t match. Try again or reset your password.',
         'user_already_exists' || 'user_email_already_exists' => 'This email already has an account.',
-        'user_blocked' => 'This account is blocked. Contact support for help.',
+        'user_blocked' => 'Your account is inactive – contact the store owner or support.',
         'user_more_factors_required' => 'Enter the code we emailed you to finish signing in.',
         'user_invalid_token' || 'user_challenge_required' => 'That code is wrong or has expired.',
         'general_rate_limit_exceeded' => 'Too many attempts. Wait a minute and try again.',
@@ -81,6 +81,9 @@ class AuthRepository {
   final Account _account;
   String? _challengeId;
 
+  /// Kept in memory only, for the first-sign-in password change (MG-06).
+  String? lastPassword;
+
   Future<AppUser?> current() async {
     try {
       return _user(await _account.get());
@@ -98,6 +101,7 @@ class AuthRepository {
       await _account.deleteSession(sessionId: 'current');
     } catch (_) {}
     await _account.createEmailPasswordSession(email: email.trim(), password: password);
+    lastPassword = password;
     m.User? u;
     try {
       u = await _account.get();

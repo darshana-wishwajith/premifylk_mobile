@@ -16,8 +16,8 @@ Built from the Claude Design handoff (`Premify LK App.dc.html`) and the
 | Design system: tokens, theme, shared components | Done (`lib/core/theme`, `lib/widgets`) |
 | Role-based sign-in (email + password, emailed 6-digit code) | Done |
 | Customer app, CU-01 – CU-52 | Done, see the screen map below |
-| Manager app, MG-01 – MG-28 | Next phase. Staff land on `/staff` for now |
-| Admin app, AD-01 – AD-45 | Next phase |
+| Manager app, MG-01 – MG-28 | Done, see the staff screen map below |
+| Admin app, AD-01 – AD-45 | Done, see the staff screen map below |
 | Push notifications (FCM) | Needs backend; in-app list is built from orders, renewals and ticket replies |
 
 ## Run it
@@ -51,18 +51,23 @@ needs these changes in the console:
 
    | Collection / bucket | Permissions | Document security |
    |---|---|---|
-   | products, categories, faq, reviews | Read: Any | Off |
+   | products | Read: Any · Update: label `admin`, `manager` · Create/Delete: label `admin` | Off |
+   | categories, reviews | Read: Any | Off |
+   | faq | Read: Any · Create/Update/Delete: label `admin` | Off |
    | orders | Create: Users · Read/Update: label `admin`, `manager` | **On** |
    | support_ticket | Create: Any · Read/Update: label `admin`, `manager` | **On** |
    | chat_messages | Create: Users · Read/Update: label `admin`, `manager` | **On** |
-   | newsletter_subscribers | Create: Any | Off |
+   | newsletter_subscribers | Create: Any · Read/Delete: label `admin` | Off |
+   | customer | Read/Update: label `admin` | Off |
+   | managers | Read/Create/Update: label `admin` | Off |
    | product_requests (new, see below) | Create: Any · Read: label `admin`, `manager` | Off |
    | Payment_Receipts bucket (`697f9c13…`) | Create: Users · Read: label `admin`, `manager` | **On** (file security) |
-   | product images bucket | Read: Any · Create: Users (profile photos) | On |
+   | product images bucket | Read: Any · Create: Users (profile photos and product images) · Delete: label `admin` | On |
 
    The app sets per-document permissions on everything it creates: the
    customer can read their own order, slip, ticket and chat messages, and staff
-   can read and update them.
+   can read and update them. Roles are the Appwrite user labels the website
+   already uses: `admin` for the owner, `manager` for managers.
 
 4. **New attributes** (optional; the app drops them if missing, like the website does):
    `orders.paymentStatus` (string), `orders.source` (string),
@@ -89,7 +94,23 @@ needs these changes in the console:
 7. **Chat.** Set `SUPPORT_AGENT_ID` to the Appwrite user ID that should answer
    new customer chats. Later replies go to whichever staff member wrote last.
 
-8. **Email links (optional).** Serve `/.well-known/assetlinks.json` on
+8. **Function `staff-api`** (`appwrite/functions/staff-api`, Node 18+, no
+   events, Execute: Any). It does the jobs that need the server key: manager
+   invites and verification, blocking accounts, listing users, syncing
+   customers, status and delivery emails, newsletters, and "sign out all
+   devices". Each action checks the caller's labels from the
+   `x-appwrite-user-id` header; only `verify-manager` is public.
+   Scopes: `users.read`, `users.write`, `databases.read`, `databases.write`.
+   Variables: `APPWRITE_API_KEY`, `APPWRITE_DATABASE_ID`, the collection IDs
+   (`APPWRITE_ORDERS_COLLECTION_ID`, `APPWRITE_MANAGERS_COLLECTION_ID`,
+   `APPWRITE_CUSTOMERS_COLLECTION_ID`, `APPWRITE_SUBSCRIBERS_COLLECTION_ID`,
+   all optional with the website's defaults), `APP_URL` (invite links), and
+   `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` (the
+   website's mail account). Put its function ID in `STAFF_API_FUNCTION_ID`.
+   Without it the staff app still runs, but those actions show an error
+   and delivery falls back to WhatsApp.
+
+9. **Email links (optional).** Serve `/.well-known/assetlinks.json` on
    premifylk.com for `lk.premify.premify_lk` so verification links open the app
    (`/verify?userId=…&secret=…`).
 
@@ -108,9 +129,12 @@ lib/
     account/       account, orders, order detail, slip, subscriptions, notifications, settings + password sheet
     help/          support, ticket, chat list + thread (Appwrite Realtime), help centre, about, contact, legal
     system/        message screens (verified, expired, maintenance, offline, error, not found, update)
-    staff/         staff landing (Manager/Admin apps come next)
+    staff/         Manager + Admin: shell, dashboard, orders + order detail sheets, slip check,
+                   manual order, products + form, inventory, customers, users, managers,
+                   support desk + FAQ, subscribers, newsletter, chat, settings
 appwrite/functions/order-sync/   server-side sync + one-time backfill
-test/              every customer screen rendered at 360×800 in light and dark against fake data
+appwrite/functions/staff-api/    server-key actions for staff (invites, blocking, emails)
+test/              every customer, manager and admin screen rendered at 360×800 in light and dark against fake data
 ```
 
 ## Screen map (customer)
@@ -148,6 +172,31 @@ test/              every customer screen rendered at 360×800 in light and dark 
 | CU-47–51 | Unsubscribe, maintenance, offline, error, not found, update | `/msg/:kind` |
 | CU-52 | Log out dialog | Account, Settings |
 
+## Screen map (staff)
+
+Managers and admins share one app; admins get the extra screens and the money.
+
+| Screens | Route | File |
+|---|---|---|
+| AD-06 / MG-08 Dashboard, AD-07 sales report PDF | `/staff` | `staff/dashboard_screen.dart` |
+| AD-08 / MG-09 Notifications | `/staff/notifications` | `staff/orders_screens.dart` |
+| AD-09 / MG-10 Orders, AD-10 / MG-11 date range | `/staff/orders`, `/staff/range` | `staff/orders_screens.dart` |
+| AD-11 / MG-12 Order detail, AD-12 status, AD-14 edit item, AD-15 delivery, AD-16 refund, AD-17 history | `/staff/order/:id`, `…/history` | `staff/order_actions.dart` |
+| AD-13 / MG-14 Slip check | `/staff/order/:id/slip` | `staff/order_actions.dart` |
+| AD-18 – AD-20 Manual order, product picker, saved | `/staff/new-order` | `staff/manual_order.dart` |
+| AD-21 – AD-22 Products + quick view, MG-19 – MG-20 catalogue | `/staff/p`, `/staff/catalogue` | `staff/catalog_screens.dart` |
+| AD-23 – AD-26 Product form, variations, images | `/staff/product/new`, `…/:id/edit` | `staff/product_form.dart` |
+| AD-27 / MG-17 Inventory, MG-18 restock | `/staff/inventory` (manager tab) | `staff/catalog_screens.dart` |
+| AD-28 – AD-34 Customers, users, managers | `/staff/customers`, `/staff/users`, `/staff/managers` | `staff/people_screens.dart` |
+| AD-35 – AD-37 / MG-21 – MG-22 Support desk, tickets, FAQs | `/staff/support`, `/staff/ticket/:id` | `staff/engage_screens.dart` |
+| AD-38 – AD-39 Subscribers, newsletter | `/staff/subscribers`, `/staff/newsletter` | `staff/engage_screens.dart` |
+| AD-40 – AD-41 / MG-23 – MG-24 Chat | `/staff/chat`, `/staff/chat/:userId` | `staff/engage_screens.dart` |
+| AD-42 – AD-44 / MG-25 – MG-27 More, settings, sign out | `/staff/more`, `/staff/settings` | `staff/more_screens.dart` |
+| MG-05 – MG-06 Invite link, set password | `/manager/verify`, `/staff/set-password` | `staff/more_screens.dart` |
+
+Admin-only routes send managers back to the dashboard, and managers never see
+revenue, profit or cost prices.
+
 ## Where the app differs from the prototype
 
 - **Real data.** The prototype's demo products, orders, tickets and chat are
@@ -164,6 +213,6 @@ test/              every customer screen rendered at 360×800 in light and dark 
 
 ```bash
 flutter analyze
-flutter test                     # renders every customer route, light + dark
+flutter test                     # renders every customer, manager and admin route, light + dark
 flutter test --update-goldens    # also writes screenshots to test/goldens/
 ```

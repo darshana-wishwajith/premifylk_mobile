@@ -284,15 +284,16 @@ class PCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final box = Container(
-      margin: margin,
-      decoration: BoxDecoration(
+    // A Material surface, so ripples, switches and list tiles inside the card
+    // paint on it (a plain decorated box would hide them).
+    final box = Padding(
+      padding: margin ?? EdgeInsets.zero,
+      child: Material(
         color: color ?? c.surface,
-        borderRadius: BorderRadius.circular(radius),
-        border: border ? Border.all(color: c.border) : null,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: border ? BorderSide(color: c.border) : BorderSide.none),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(padding: padding, child: child),
     );
     return onTap == null ? box : Pressable(onTap: onTap, scale: .98, child: box);
   }

@@ -19,6 +19,7 @@ abstract final class Env {
   static const subscribersCollection = String.fromEnvironment('APPWRITE_SUBSCRIBERS_COLLECTION_ID', defaultValue: 'newsletter_subscribers');
   static const reviewsCollection = String.fromEnvironment('APPWRITE_REVIEWS_COLLECTION_ID', defaultValue: 'reviews');
   static const chatCollection = String.fromEnvironment('APPWRITE_CHAT_COLLECTION_ID', defaultValue: 'chat_messages');
+  static const managersCollection = String.fromEnvironment('APPWRITE_MANAGERS_COLLECTION_ID', defaultValue: 'managers');
   static const productRequestsCollection = String.fromEnvironment('APPWRITE_PRODUCT_REQUESTS_COLLECTION_ID', defaultValue: 'product_requests');
 
   /// Product images (the website's NEXT_PUBLIC_APPWRITE_BUCKET_ID).
@@ -46,6 +47,9 @@ abstract final class Env {
   /// (the website lets customers pick from staff; the app opens this one).
   static const supportAgentId = String.fromEnvironment('SUPPORT_AGENT_ID');
   static const supportAgentName = String.fromEnvironment('SUPPORT_AGENT_NAME', defaultValue: 'Premify support');
+
+  /// The staff-api Appwrite Function (email, users, manager accounts).
+  static const staffApiFunction = String.fromEnvironment('STAFF_API_FUNCTION_ID');
 
   /// Owner email; it always gets the admin role, as on the website.
   static const ownerEmail = String.fromEnvironment('OWNER_EMAIL', defaultValue: 'admin@premifylk.com');

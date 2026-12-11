@@ -54,7 +54,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       final user = await ref.read(authRepoProvider).verifyCode(code);
       ref.read(sessionProvider.notifier).set(user);
       if (!mounted) return;
-      if (user.role != UserRole.customer) return context.go('/staff');
+      if (user.role != UserRole.customer) return context.go(user.mustChangePassword ? '/staff/set-password' : '/staff');
       context.go(widget.next ?? '/home');
       if (!ref.read(notifAskedProvider)) {
         ref.read(notifAskedProvider.notifier).done();
