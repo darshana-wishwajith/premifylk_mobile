@@ -1,0 +1,13 @@
+{
+  "name": "premify-order-sync",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "backfill": "node src/backfill.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^14.1.0"
+  }
+}
