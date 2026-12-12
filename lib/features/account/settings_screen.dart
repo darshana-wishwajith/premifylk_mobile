@@ -7,6 +7,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/validators.dart';
 import '../../data/backend.dart';
 import '../../state/app_state.dart';
+import '../../widgets/appwrite_ping.dart';
 import '../../widgets/ui.dart';
 import '../shell.dart';
 import 'account_screen.dart';
@@ -164,6 +165,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                const AppwritePing(),
                 const SizedBox(height: 12),
                 Btn('Log out', kind: BtnKind.dangerText, icon: L.logOut, height: 48, onTap: () => confirmLogout(context, ref)),
               ],

@@ -1,13 +1,14 @@
-/// Backend configuration. Values are passed at build time so no IDs are
-/// hard-coded, e.g.
+/// Backend configuration. Values are passed at build time and override
+/// the defaults below (the Premify LK project on Appwrite Cloud, Singapore), e.g.
 ///
 ///   flutter run --dart-define-from-file=env/dev.json
 ///
 /// See env/example.json. They are the same IDs the premifylk website reads
 /// from its NEXT_PUBLIC_APPWRITE_* variables, so both apps share one backend.
 abstract final class Env {
-  static const endpoint = String.fromEnvironment('APPWRITE_ENDPOINT', defaultValue: 'https://cloud.appwrite.io/v1');
-  static const project = String.fromEnvironment('APPWRITE_PROJECT');
+  static const endpoint = String.fromEnvironment('APPWRITE_ENDPOINT', defaultValue: 'https://sgp.cloud.appwrite.io/v1');
+  static const project = String.fromEnvironment('APPWRITE_PROJECT', defaultValue: '692b1aec002a2d833dd1');
+  static const projectName = String.fromEnvironment('APPWRITE_PROJECT_NAME', defaultValue: 'Premify LK');
   static const databaseId = String.fromEnvironment('APPWRITE_DATABASE_ID');
 
   static const productsCollection = String.fromEnvironment('APPWRITE_PRODUCTS_COLLECTION_ID', defaultValue: 'products');

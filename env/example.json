@@ -1,6 +1,7 @@
 {
-  "APPWRITE_ENDPOINT": "https://cloud.appwrite.io/v1",
-  "APPWRITE_PROJECT": "your-project-id",
+  "APPWRITE_ENDPOINT": "https://sgp.cloud.appwrite.io/v1",
+  "APPWRITE_PROJECT": "692b1aec002a2d833dd1",
+  "APPWRITE_PROJECT_NAME": "Premify LK",
   "APPWRITE_DATABASE_ID": "your-database-id",
   "APPWRITE_PRODUCTS_COLLECTION_ID": "products",
   "APPWRITE_CATEGORIES_COLLECTION_ID": "categories",

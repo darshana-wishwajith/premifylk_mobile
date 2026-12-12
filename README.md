@@ -30,7 +30,16 @@ flutter run --dart-define-from-file=env/dev.json
 ```
 
 The IDs are the same ones the website reads from its `NEXT_PUBLIC_APPWRITE_*`
-variables. Without them the app opens an "App not configured" screen.
+variables. The endpoint (`https://sgp.cloud.appwrite.io/v1`) and project ID
+(`692b1aec002a2d833dd1`, "Premify LK") are built in as defaults; the database
+ID still comes from your env file. Without it the app opens an "App not
+configured" screen.
+
+**Check the connection:** tap **Send a ping** (Settings → Backend connection,
+or on the "App not configured" screen). It calls `client.ping()` and shows
+the response time, or the error if the app can't reach the project. If it
+fails on a phone, add the Android platform in the Appwrite console (step 1
+below).
 
 Release build: `flutter build apk --release --dart-define-from-file=env/prod.json`
 

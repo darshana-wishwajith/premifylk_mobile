@@ -10,6 +10,7 @@ import '../../data/backend.dart';
 import '../../data/models.dart';
 import '../../data/staff_backend.dart';
 import '../../state/app_state.dart';
+import '../../widgets/appwrite_ping.dart';
 import '../../widgets/ui.dart';
 import '../account/account_screen.dart';
 import '../account/settings_screen.dart';
@@ -279,6 +280,8 @@ class _StaffSettingsScreenState extends ConsumerState<StaffSettingsScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                const AppwritePing(),
                 const SizedBox(height: 16),
                 Center(
                   child: Text('Premify LK for Android · version 1.0.0', style: T.bodySm.copyWith(color: c.fg3)),

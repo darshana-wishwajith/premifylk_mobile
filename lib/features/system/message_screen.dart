@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config.dart';
 import '../../core/theme/tokens.dart';
+import '../../widgets/appwrite_ping.dart';
 import '../../widgets/ui.dart';
 import '../shell.dart';
 
@@ -92,7 +93,7 @@ class _MessageScreenState extends State<MessageScreen> {
       icon: L.settings2,
       neutralWell: true,
       title: 'App not configured',
-      body: 'This build has no Appwrite project. Build it with --dart-define-from-file=env/<name>.json (see README).',
+      body: 'This build has no Appwrite database ID. Build it with --dart-define-from-file=env/<name>.json (see README).',
       primary: 'Retry',
     ),
     _ => const _Msg(icon: L.search, neutralWell: true, back: true, title: "We couldn't find that", body: 'This product may have been removed, or the link is wrong.', primary: 'Go to shop'),
@@ -207,6 +208,10 @@ class _MessageScreenState extends State<MessageScreen> {
                       style: T.bodyMd.copyWith(color: c.fg2),
                     ),
                   ),
+                  if (widget.kind == 'config') ...[
+                    const SizedBox(height: 24),
+                    ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: const AppwritePing(card: false)),
+                  ],
                 ],
               ),
             ),
